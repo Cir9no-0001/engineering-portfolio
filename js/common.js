@@ -199,7 +199,41 @@ function initializeBackground() {
 }
 
 
-initializeBackground();
+/* Ferrofluid background (desktop) with dot grid fallback (mobile / no WebGL2) */
+
+let ferrofluid = null;
+const isDesktop = window.matchMedia('(min-width: 901px)').matches;
+
+if (isDesktop && typeof initFerrofluid === 'function') {
+    const ferrofluidContainer = document.createElement('div');
+    ferrofluidContainer.id = 'ferrofluid-background';
+    document.body.prepend(ferrofluidContainer);
+
+    ferrofluid = initFerrofluid(ferrofluidContainer, {
+        scale: 1,               // lower = smaller spikes
+        spikeHeight: 0.7,       // lower = shorter spikes
+        magnetism: 0.8,         // lower = fewer spike patches
+        turbulence: 1.5,        // higher = more random patches
+        flowDirection: 'down',  // patches wander instead of drifting one way
+        variation: 3,           // random seed for the pattern
+        tilt: 28,               // camera angle: 10 = top-down, 70 = low horizon
+        mouseRadius: 0.14,      // size of the cursor crown
+        speed: 0.5,
+        intro: false,           // skip the 2.4s reveal on every page load
+        clickPulse: true,
+        dpr: 1,                 // render at 1x resolution (saves GPU)
+        fps: 30                 // cap frame rate (saves battery)
+    });
+
+    // initFerrofluid returns null without WebGL2, so clean up and fall back
+    if (!ferrofluid) {
+        ferrofluidContainer.remove();
+    }
+}
+
+if (!ferrofluid) {
+    initializeBackground();
+}
 
 /* User theme settings code below */
 
@@ -219,6 +253,13 @@ function applyTheme(theme) {
         document.documentElement.dataset.theme = systemTheme;
     } else {
         document.documentElement.dataset.theme = theme;
+    }
+
+    // Switch the ferrofluid to its built-in light mode when the theme is light
+    if (ferrofluid) {
+        ferrofluid.update({
+            lightMode: document.documentElement.dataset.theme === 'light'
+        });
     }
 
     themeOptions.forEach(function (option) {
@@ -254,3 +295,5 @@ systemThemeQuery.addEventListener('change', function () {
         applyTheme('system');
     }
 });
+
+

@@ -1778,3 +1778,19 @@ Icon-only filter button, search box fills the rest of the row.
         display: none;
     }
 }
+
+#ferrofluid-background {
+    position: fixed;
+    inset: 0;
+    z-index: -1;
+    background: var(--background);
+    pointer-events: none;
+}
+
+.ferrofluid-canvas {
+    position: absolute;
+    inset: 0;
+    display: block;
+    width: 100%;
+    height: 100%;
+}
