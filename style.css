@@ -1604,7 +1604,7 @@ html[data-theme="light"] .footer-icons img {
 }
 
 /* Mobile project cards */
-@media (max-width: 900px) {
+@media (max-width: 800px) {
     main {
         width: 92%;
     }
